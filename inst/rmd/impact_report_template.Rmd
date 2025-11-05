@@ -1,0 +1,52 @@
+---
+title: "Causal Impact Report"
+output: html_document
+fontsize: 11pt
+---
+
+```{r setup, include=FALSE}
+pacman::p_load(dplyr, gridserve, Cairo, htmltools)
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  dev = "CairoPNG",
+  fig.width = 12,
+  fig.height = 7
+)
+
+
+dobbies <-
+  c(
+    "HU - Dobbies Ashford",
+    "HU - Dobbies Dunfermline",
+    "HU - Dobbies Edinburgh",
+    "HU - Dobbies Liverpool",
+    "HU - Dobbies Milton Keynes",
+    "HU - Dobbies Peterborough",
+    "HU - Dobbies Shrewsbury",
+    "HU - Dobbies Swindon"
+  )
+
+energy_delivered<-gridserve::read_energy_data()
+
+energy_delivered_total<-dplyr::filter(energy_delivered,site %in% dobbies,
+                                      date>lubridate::ymd("2025-01-01"))
+
+model<-gridserve::impact_analysis(energy_delivered_total, cutoff_date = as.Date("2025-03-13"), TRUE)
+
+```
+
+# Summary of impact
+```{r}
+model$plot
+
+```
+
+# Interpetation
+```{r}
+htmltools::HTML(interpret_summary_table(model$model))
+
+
+```
